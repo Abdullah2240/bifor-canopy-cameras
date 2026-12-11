@@ -27,17 +27,14 @@ REFERENCES = [
 def tenets(S) -> list[tuple[str, str, str, str]]:
     W = S["window"]
     return [
-        ("T1", "Treatment labels: A6 = elevated CO2, A5 = ambient", "assumption",
-         "The ring and treatment viewed by each camera are not known. A meta-analysis of 624 records from 39 "
-         "experiments found that elevated CO2 advances leaf-out by 3.0 days on average (Gao et al., 2026). Both cameras "
-         "start greening together, but A6 completes its green-up sooner on the NDVI-family indices, which compare "
-         "fairly across the two cameras (S2). A6 is therefore labelled as the elevated-CO2 view."
-         "<div class='note'><b>Limits.</b> The label was chosen from the observed result, so the camera difference "
-         "cannot count as evidence of a CO2 effect; it can only be compared with the published effect size. The two "
-         "cameras also view the canopy at different angles (A5 obliquely, A6 from above), which can shift dates on "
-         "its own. Gao et al. pool many species and experimental set-ups; the estimate is not specific to mature oak "
-         "in a FACE ring. At BIFoR itself, elevated CO2 leaves overall oak leaf reflectance unchanged but raises "
-         "PSRI (Jones et al., 2025) and warms the canopy (Hagan Brown et al., 2025).</div>"),
+        ("T1", "Treatment: A6 = elevated CO2, A5 = ambient", "fact (site records)",
+         "The camera labels are BIFoR array numbers. Every site dataset codes arrays A1, A4 and A6 as elevated CO2 "
+         "(air enriched by about 150 ppm), A2, A3 and A5 as ambient (the same towers and pipes, releasing ordinary air), "
+         "and A7, A8 and A9 as undisturbed forest with no infrastructure."
+         "<div class='note'><b>Limit.</b> Each camera sees one array, so a difference between them is an array "
+         "contrast: treatment, the trees and soil of that array, and the viewing angle together (A5 obliquely, A6 from "
+         "above). The site's own records of how much arrays differ without CO2 are used to judge it (see "
+         "'eCO2 vs ambient').</div>"),
         ("T2", f"Valid record: {dt(W['first_day'])} – {dt(W['last_day'])} 2026", "site guidance",
          "Data before March 2026 is excluded on site guidance. The record starts with the first 16-bit cube files on "
          "10 March at 10:31 UTC and ends with the last frame on 3 June. No later imagery exists."),
@@ -48,10 +45,14 @@ def tenets(S) -> list[tuple[str, str, str, str]]:
          "measured and corrected every day."),
         ("T5", "Relative reflectance only", "fact",
          "The cameras auto-expose and no reference panel was in view, so only band ratios and normalised indices are "
-         "used. Absolute reflectance and comparison with satellite products are not possible for this record."),
-        ("T6", "Imagery only, no ground truth", "scope",
-         "Results are checked internally: the two cameras against each other, several independent indices, and a "
-         "model-free spectral clustering. There is no ground observation in this analysis."),
+         "used. Day-to-day changes in sunlight still bias these indices; they are corrected with the site's measured "
+         "light (see Data quality). Absolute reflectance and comparison with satellite products are not possible for "
+         "this record."),
+        ("T6", "Site ground truth: partial", "fact",
+         "The site supplied weather, soil moisture and temperature, leaf-litter leaf area, leaf mass per area and "
+         "green-leaf traits (see 'Site ground truth'). There are no ground budburst dates, chlorophyll, gas exchange "
+         "or canopy temperature, so spring timing is still checked internally: both cameras, several indices and a "
+         "model-free spectral clustering."),
         ("T7", "Timestamps are UTC", "fact",
          "Frames continue through 01:00–02:00 on 29 March 2026, an hour that does not exist in UK local time."),
     ]
@@ -135,25 +136,29 @@ QA_FIXES = [
 ]
 
 QUESTIONS = [
-    ("Is the camera difference a CO2 effect?",
-     "Knowing which ring each camera views would turn the camera comparison into a real treatment test. The design "
-     "can detect a shift of a few days (S4)."),
-    ("Why does the red-edge rise pause in mid-May?",
+    ("Is the camera difference a CO2 effect? (steps 3–4)",
+     "Answered for spring: no CO2 advance is visible in chlorophyll timing, and the small greenness lead is within "
+     "how much arrays differ without CO2 (see 'eCO2 vs ambient'). That spring difference now becomes the baseline: "
+     "the open question is whether the arrays move away from it during the 2026 drought (step 4)."),
+    ("Why does the red-edge rise pause in mid-May? (step 2)",
      "On both cameras the red-edge indices rise in two steps: up in late April and early May, a pause around "
      "12 May, then a second rise from about 19 May. NDVI shows only a small pause. Whether this reflects weather, "
      "leaf development stages or canopy structure is open; air temperature and leaf sampling would separate them."),
-    ("How long is the chlorophyll lag?",
-     "The red-edge indices are still rising when the record ends. Imagery through June and July would close the curve."),
-    ("Does elevated CO2 change autumn senescence?",
-     "Needs imagery through autumn. A spring-and-autumn curve is already implemented and tested on simulated seasons."),
-    ("Does red-edge chlorophyll track photosynthetic capacity?",
-     "Would need leaf gas exchange, leaf nitrogen and canopy temperature from the site."),
-    ("Do canopy layers green up in sequence?",
-     "Differences of a few days may exist below this record's resolution; ground budburst records by layer would "
-     "settle it."),
-    ("Can powdery mildew be detected early?",
-     "Simulation suggests red-band ratios respond at roughly 5–15% infection. Needs summer imagery and field surveys."),
-    ("Can results be put in absolute terms?",
+    ("How long is the chlorophyll lag? (step 2)",
+     "After the light correction: about two weeks in A6 and at least one week in A5. The red-edge indices are still "
+     "rising when the record ends, so imagery from June would close the curve."),
+    ("Does elevated CO2 change autumn senescence? (step 6)",
+     "Needs the June–December imagery. The spring-and-autumn curve is implemented, and simulation shows a "
+     "difference of about 3 days between the cameras would be detectable if they keep sharing their daily noise."),
+    ("Does red-edge chlorophyll track photosynthetic capacity? (step 7)",
+     "Would need leaf gas exchange, leaf nitrogen or chlorophyll from the site for 2026."),
+    ("Do canopy layers green up in sequence? (side branch, feeds step 3)",
+     "After the light correction, A6's lower canopy leads its upper canopy by 1–4 days, which fits its sycamore "
+     "understorey; in A5 the layers move together. Small, and best treated as a supporting detail."),
+    ("Can powdery mildew be detected? (side branch, feeds step 4)",
+     "Simulation suggests red-band ratios respond at roughly 5–15% infection. Site weather makes 2026 a low "
+     "mildew-risk year, concentrated in September; field surveys would be needed to test it."),
+    ("Can results be put in absolute terms? (step 7)",
      "A reference panel is now in view. Future imagery could be converted to absolute reflectance and compared with "
      "satellite data."),
 ]
@@ -161,9 +166,9 @@ QUESTIONS = [
 
 def camera_glance(S) -> str:
     L = S.get("lane_a_prime", {})
-    return (f"<b>Camera difference.</b> Both cameras reach half of their NDVI rise on the same day "
-            f"({dt(L.get('half_A5'))}); A6 then finishes sooner, reaching 80% {abs(L.get('direct80_shift') or 0)} days "
-            f"before A5. See the camera comparison for how this is, and is not, interpreted.")
+    return (f"<b>Elevated CO2 vs ambient.</b> Chlorophyll timing (NDRE, CIre) is the same in both arrays to within "
+            f"about a day. On greenness (NDVI) the elevated-CO2 array finishes {abs(L.get('direct80_shift') or 0)} days "
+            f"sooner, which is within how much arrays differ without CO2. No CO2 advance of spring is detected.")
 
 
 def camera_text(S) -> str:
@@ -177,42 +182,85 @@ def camera_text(S) -> str:
             f"half-way dates differ by {L.get('shift', float('nan')):+.1f} days (95% CI {L.get('lo', float('nan')):+.1f} "
             f"to {L.get('hi', float('nan')):+.1f}, joint bootstrap).{rel} Taken together, the cameras start greening "
             f"together and A6 completes green-up a few days sooner. The size of that difference at 80% is similar to "
-            f"the published leaf-out effect; under Assumption T1 this is a comparison of size, not a test. The two "
+            f"the published leaf-out effect, and to how much arrays at this site differ without CO2. The two "
             f"cameras' daily NDVI correlates at {N.get('rho_all', float('nan')):.2f}, so weather and light largely "
             f"cancel in the difference.")
 
 
-ROADMAP = [
-    ("1", "Methods and seasonal baseline", "Ready now",
-     "How to obtain a reliable seasonal record from tower snapshot hyperspectral cameras in a mature oak FACE forest.",
-     "The QA protocol and its seven corrected error sources; simulations of what the sensor can and cannot measure; "
-     "spring green-up dates; the two-week lag of chlorophyll behind leaf expansion; leaf-out detected from spectral "
-     "shape alone.",
-     "Nothing further. Can be drafted from this record.",
-     "A methods paper, and a reusable processing pipeline for other camera towers."),
-    ("2", "Elevated CO2 and spring green-up timing", "One input",
-     "Does elevated CO2 change when the mature oak canopy greens up?",
-     "The camera comparison is built and tested. With the measured noise, a shift of about 4 days between two views is "
-     "detectable (simulation S4).",
-     "Confirmation of which ring, and which treatment, each camera views. Ideally, one camera on an elevated and one on "
-     "an ambient ring with similar viewing angles.",
-     "A short paper on CO2 and spring phenology, or a section of route 1."),
-    ("3", "Elevated CO2 across the whole season", "Needs a season of imagery",
-     "Does elevated CO2 change the length of the canopy season, including autumn senescence?",
-     "A spring-and-autumn curve model is implemented and tested on simulated seasons. A reference panel is now in view, "
-     "so new imagery can be put in absolute reflectance.",
-     "Continuous imagery from leaf-out to leaf-fall (one full season), with the reference panel in view.",
-     "The main research paper: a full-season, sub-daily hyperspectral record of CO2 effects on a mature forest canopy, "
-     "comparable with satellite data."),
-    ("4", "Canopy chlorophyll and photosynthetic capacity", "Needs site measurements",
-     "Does red-edge chlorophyll from the towers track photosynthetic capacity and canopy warming under elevated CO2?",
-     "Red-edge indices are shown to be chlorophyll-driven (S1) and follow a clear seasonal course.",
-     "Site leaf gas exchange or photosynthetic capacity, leaf nitrogen and chlorophyll samples, and canopy temperature "
-     "for the same period.",
-     "A joint paper linking canopy spectra to the site's physiology measurements."),
-    ("5", "Early detection of oak powdery mildew", "Needs summer imagery and surveys",
-     "Can the tower cameras detect powdery mildew on oak before it is visible?",
-     "Simulation suggests red-band ratios respond at roughly 5–15% infected canopy (S5).",
-     "Summer imagery and field infection surveys on the same trees.",
-     "An applied paper on camera-based disease monitoring."),
+CASCADE_STORY = (
+    "One chain of cause and effect, not separate projects. Each finding is the cause of the next question: a trustworthy daily "
+    "record gives dates; the dates give each array's normal spring curve; the difference between those curves is "
+    "each array's own signature, measured before any stress; that signature is the baseline against which the "
+    "drought summer is read; the drought response sets what to expect at the heat peak and in autumn; and the panel "
+    "turns the whole chain into physical units. Each step is publishable on its own, and each makes the next one "
+    "stronger.")
+
+# (step, title, status, question, takes, does, gives, needs, output)
+CASCADE = [
+    ("1", "Trustworthy daily record", "Done",
+     "What does it take to get a daily canopy value we can believe?",
+     "Raw frames, site sunlight sensors.",
+     "Seven corrected error sources, plus a correction for daily sunlight that removes the dull-day bias "
+     "(green-up dates would otherwise move by up to a week).",
+     "Light-corrected daily series for every index, region and camera, with honest error bars.",
+     "Nothing.",
+     "Methods paper; reusable at any camera site with a light sensor."),
+    ("2", "Each array's normal spring", "Done",
+     "When does each canopy expand its leaves, and when does it build chlorophyll?",
+     "The light-corrected series from step 1.",
+     "Dates at 20/50/80% for greenness and for chlorophyll, per array, with confidence intervals.",
+     "The spring sequence: leaves first, chlorophyll about two weeks later. And each array's own spring curve.",
+     "Nothing.",
+     "Baseline phenology of a mature FACE oak canopy."),
+    ("3", "Each array's signature, before any stress", "Done",
+     "How different are the elevated-CO2 and ambient arrays in spring, and why?",
+     "The spring curves from step 2; site soil, leaf area and leaf records.",
+     "Compares the arrays and accounts for viewing angle, understorey, soil warmth and the site's own "
+     "between-array spread.",
+     "A measured null for CO2 in spring (chlorophyll timing equal within a day), and a quantified offset "
+     "between the two views. That offset is the reference the summer is judged against.",
+     "Fumigation dates for 2026, to confirm the treatment was running.",
+     "Canopy-scale spring null for mature oak; the baseline for step 4."),
+    ("4", "The drought summer, read against the signature", "Needs Jun–Dec imagery",
+     "When the second drought summer bites, does the elevated-CO2 canopy depart from its spring signature "
+     "differently from the ambient one?",
+     "The spring offset from step 3; site water balance and soil moisture.",
+     "Tracks the change in the A6 − A5 difference from its spring value as the deficit deepens, so array and "
+     "viewing-angle effects cancel out. Simulation shows a relative decline of 2–3% in the red-edge index is "
+     "detectable.",
+     "Whether elevated CO2 buffers or worsens drought stress in mature oak, and the date stress first shows.",
+     "Jun–Dec imagery; soil data after 12 June.",
+     "The core result of the main paper."),
+    ("5", "The heat peak, minute by minute", "Needs August frames",
+     "On the hottest day of the drought summer, how does each canopy behave through the day?",
+     "The drought state from step 4; site temperature and humidity at each frame time.",
+     "Compares the hottest hours with nearby normal days at the same clock times, per array.",
+     "Whether the stress seen in step 4 is a slow decline or sharp responses to heat peaks.",
+     "Frame-level August imagery.",
+     "A section of the main paper."),
+    ("6", "Autumn: does the drought bring senescence forward?", "Needs Oct–Dec imagery",
+     "Does a canopy that was stressed in summer turn earlier, and is that different under elevated CO2?",
+     "Drought timing and severity from steps 4–5; the spring-and-autumn curve model; site leaf N records, "
+     "which show resorption from late September.",
+     "Autumn senescence dates per array, set against each array's own drought history.",
+     "The full chain: spring signature → drought response → autumn outcome. A 3-day difference in senescence "
+     "is detectable.",
+     "Weather for Nov–Dec; leaf-litter collection dates as a ground check.",
+     "The closing result of the main paper."),
+    ("7", "Into physical units", "Needs the panel date",
+     "Can the chain be expressed as chlorophyll content instead of index values?",
+     "Every curve from steps 2–6; site leaf area and leaf mass as model inputs.",
+     "Converts the red-edge indices to chlorophyll content, about 4 µg/cm² resolution on a single day.",
+     "Absolute numbers, comparable with satellite data and with leaf samples.",
+     "Date the reference panel came into view; 2026 leaf chlorophyll or nitrogen samples.",
+     "A joint paper with the site."),
+]
+
+SIDE_BRANCHES = [
+    ("Understorey species", "feeds step 3",
+     "A6's lower canopy leads its upper canopy by 1–4 days, fitting its sycamore understorey. This is used in step 3 "
+     "to explain part of the difference between the arrays, not as a study of its own."),
+    ("Powdery mildew", "feeds step 4",
+     "Site weather makes 2026 a low mildew-risk year, with risk concentrated in September. This rules mildew out as "
+     "the main cause of any summer decline in step 4. Field surveys would be needed for a disease result."),
 ]
