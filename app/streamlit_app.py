@@ -569,34 +569,31 @@ elif page == "Open questions":
 
 # ---------------------------------------------------------------- Roadmap
 elif page == "Research roadmap":
-    st.title("Research roadmap: one chain of cause and effect, from a daily record to a full season")
-    st.markdown(f"<p class='lede'>{C.CASCADE_STORY}</p>", unsafe_allow_html=True)
-    st.markdown("<style>.casc{border:1px solid rgba(128,128,128,.28);border-radius:10px;padding:.9rem 1.1rem;}"
-                ".casc b.k{font-family:ui-monospace,monospace;font-size:.85rem;opacity:.7;margin-right:.5rem}"
-                ".casc.done{border-left:4px solid #2E7D7A}.casc.next{border-left:4px dashed #C0703A}"
-                ".flow{text-align:center;font-size:.85rem;opacity:.75;margin:.15rem 0 .35rem}"
-                ".flow b{display:block;font-size:1.2rem;line-height:1}"
-                ".casc .row{display:grid;grid-template-columns:7.5rem 1fr;gap:.2rem .8rem;font-size:.9rem;margin-top:.25rem}"
-                ".casc .row span{opacity:.65;text-transform:uppercase;font-size:.72rem;letter-spacing:.05em;padding-top:.15rem}"
-                "</style>", unsafe_allow_html=True)
-    for i, (n, title, status, q, takes, does, gives, needs, out) in enumerate(C.CASCADE):
-        cls = "done" if status == "Done" else "next"
-        st.markdown(
-            f"<div class='casc {cls}'><b class='k'>Step {n}</b><b>{title}</b><span class='conf'>{status}</span>"
-            f"<div class='small' style='margin-top:.4rem'><i>{q}</i></div>"
-            f"<div class='row'><span>Takes</span><div>{takes}</div><span>Does</span><div>{does}</div>"
-            f"<span>Gives</span><div><b>{gives}</b></div><span>Still needs</span><div>{needs}</div>"
-            f"<span>Output</span><div>{out}</div></div></div>", unsafe_allow_html=True)
-        if i < len(C.CASCADE) - 1:
-            st.markdown(f"<div class='flow'><b>↓</b>feeds step {C.CASCADE[i + 1][0]}</div>", unsafe_allow_html=True)
-    st.subheader("Side branches that feed the chain")
-    for name, feeds, body in C.SIDE_BRANCHES:
-        st.markdown(f"<div class='tenet'><b>{name}</b><span class='conf'>{feeds}</span>"
-                    f"<div class='small' style='margin-top:.35rem'>{body}</div></div>", unsafe_allow_html=True)
-    st.subheader("What unlocks the rest of the chain")
-    NEEDS = ["**Imagery from June to December 2026** (steps 4–6)",
-             "**Site soil data after 12 June 2026** (step 4) and **weather for November–December** (step 6)",
-             "**Fumigation dates and achieved CO2 for 2026** (step 3, closes it)",
-             "**Leaf-litter collection dates for 2026**, a ground date for leaf fall (step 6)",
-             "**The date the reference panel came into view**, and 2026 leaf chlorophyll or nitrogen (step 7)"]
+    st.title("Research roadmap: where this work can go")
+    st.markdown(f"<p class='lede'>{C.ROADMAP_INTRO}</p>", unsafe_allow_html=True)
+    D = pd.DataFrame(C.DIRECTIONS, columns=["theme", "title", "status", "question", "why", "have", "needs", "output"])
+    c = st.columns(3)
+    c[0].metric("Research directions", len(D))
+    c[1].metric("Ready now", int((D.status == "Ready now").sum()))
+    c[2].metric("Waiting on new data", int((D.status != "Ready now").sum()))
+    st.dataframe(D[["theme", "title", "status", "output"]].rename(columns={
+        "theme": "Theme", "title": "Direction", "status": "Status", "output": "Output"}),
+        hide_index=True, width="stretch")
+    pick = st.multiselect("Show status", sorted(D.status.unique()), default=sorted(D.status.unique()))
+    for theme, g in D[D.status.isin(pick)].groupby("theme", sort=False):
+        st.subheader(theme)
+        for r in g.itertuples():
+            st.markdown(f"<div class='tenet'><b>{r.title}</b><span class='conf'>{r.status}</span>"
+                        f"<div class='small' style='margin-top:.45rem'><b>Question.</b> {r.question}</div>"
+                        f"<div class='small'><b>Why it matters.</b> {r.why}</div>"
+                        f"<div class='small'><b>What we hold.</b> {r.have}</div>"
+                        f"<div class='small'><b>Still needs.</b> {r.needs}</div>"
+                        f"<div class='small'><b>Output.</b> {r.output}</div></div>", unsafe_allow_html=True)
+    st.subheader("What would open the remaining directions")
+    NEEDS = ["**Imagery from June to December 2026**: drought, heatwave, autumn, understorey, elevated CO2 and drought",
+             "**Site soil data after 12 June 2026** and **weather for November–December**",
+             "**Fumigation dates and achieved CO2 for 2026**",
+             "**Leaf-litter collection dates for 2026**, a ground date for leaf fall",
+             "**The date the reference panel came into view**, and 2026 leaf chlorophyll or nitrogen",
+             "**Mildew field surveys** on the camera trees"]
     st.markdown(chr(10).join(f"- {x}" for x in NEEDS))

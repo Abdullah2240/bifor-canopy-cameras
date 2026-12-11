@@ -143,11 +143,11 @@ tenets = "".join(f"<div class='card'><div class='ch'><span class='k'>{k}</span><
 methods = "".join(f"<p><b>{h}.</b> {b}</p>" for h, b in C.methods(S))
 sims = "".join(f"<div class='sim'><h3>{t}</h3><p>{x}</p>{img(f, t)}</div>" for f, t, x in C.SIMS)
 qa_t = table(pd.DataFrame(C.QA_FIXES, columns=["Problem", "Effect if missed", "Correction"]))
-roadmap = (f"<p>{C.CASCADE_STORY}</p>" + "".join(
-    f"<div class='card'><div class='ch'><span class='k'>Step {n}</span><b>{t}</b><span class='conf'>{st_}</span></div>"
-    f"<p><i>{q}</i></p><p><b>Takes.</b> {tk}</p><p><b>Does.</b> {dz}</p><p><b>Gives.</b> {gv}</p>"
+roadmap = (f"<p>{C.ROADMAP_INTRO}</p>" + "".join(
+    f"<div class='card'><div class='ch'><span class='k'>{th}</span><b>{t}</b><span class='conf'>{st_}</span></div>"
+    f"<p><b>Question.</b> {q}</p><p><b>Why it matters.</b> {w}</p><p><b>What we hold.</b> {h}</p>"
     f"<p><b>Still needs.</b> {nd}</p><p><b>Output.</b> {o}</p></div>"
-    for n, t, st_, q, tk, dz, gv, nd, o in C.CASCADE))
+    for th, t, st_, q, w, h, nd, o in C.DIRECTIONS))
 qs = "".join(f"<div class='card'><b>{q}</b><div>{b}</div></div>" for q, b in C.QUESTIONS)
 refs = "".join(f"<li>{t} <a href='{u}'>{u.replace('https://', '')}</a></li>" for t, u in C.REFERENCES)
 strip = "".join(f"<figure class='fr'><img src='{b64(DATA / 'frames' / f'{r.camera}_{r.date}_fc.png')}' "
